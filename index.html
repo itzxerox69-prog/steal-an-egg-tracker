@@ -45,7 +45,7 @@
     <h1>🥚 Steal an Egg — Live Tracker</h1>
   </div>
   <div class="controls">
-    <span class="viewer-badge" id="viewerCount">👁️ ... Online</span>
+    <span class="viewer-badge" id="viewerCount">👁️ 1 Online</span>
     <span class="badge" id="statusBadge">● CONNECTING...</span>
     <button class="secondary" id="soundBtn">🔇 Sound Off</button>
   </div>
@@ -117,27 +117,27 @@
   Real-Time Steal an Egg Community Tracker • <button class="secondary" id="showLoginBtn">Admin Login</button>
 </footer>
 
-<script type="module">
-  import { initializeApp } from "https://gstatic.com";
-  import { getDatabase, ref, push, onValue, remove, set, onDisconnect } from "https://gstatic.com";
-
+<script>
+  const DB_URL = "https://firebaseio.com";
   const ADMIN_PIN = "1234";
+  const MY_ID = "user_" + Math.random().toString(36).slice(2, 10);
+
   let isAdmin = false;
   let soundEnabled = false;
-  let initialLoad = true;
+  let lastEggCount = -1;
   let eggsData = {};
   let eventsData = {};
 
-  // UI CONTROLS (WORKS EVEN BEFORE FIREBASE CONNECTS)
-  document.getElementById("showLoginBtn").onclick = () => {
+  // 1. INSTANT ADMIN & UI BUTTONS (NO EXTERNAL IMPORTS NEEDED)
+  document.getElementById("showLoginBtn").onclick = function() {
     const box = document.getElementById("loginBox");
     box.style.display = "block";
     box.scrollIntoView({ behavior: "smooth" });
     document.getElementById("pinInput").focus();
   };
 
-  document.getElementById("unlockBtn").onclick = () => {
-    if (document.getElementById("pinInput").value === ADMIN_PIN) {
+  document.getElementById("unlockBtn").onclick = function() {
+    if (document.getElementById("pinInput").value.trim() === ADMIN_PIN) {
       isAdmin = true;
       document.getElementById("loginBox").style.display = "none";
       document.getElementById("pinError").style.display = "none";
@@ -148,13 +148,13 @@
     }
   };
 
-  document.getElementById("lockBtn").onclick = () => {
+  document.getElementById("lockBtn").onclick = function() {
     isAdmin = false;
     document.getElementById("adminPanel").style.display = "none";
     renderAll();
   };
 
-  document.getElementById("soundBtn").onclick = () => {
+  document.getElementById("soundBtn").onclick = function() {
     soundEnabled = !soundEnabled;
     document.getElementById("soundBtn").textContent = soundEnabled ? "🔊 Sound On" : "🔇 Sound Off";
   };
@@ -176,26 +176,29 @@
     };
   });
 
-  // FIREBASE CONNECTION
-  const firebaseConfig = {
-    apiKey: "AIzaSyDUp-6VMVGnaNYLLrqfJuzSbjne2xss7yA",
-    authDomain: "://firebaseapp.com",
-    databaseURL: "https://firebaseio.com",
-    projectId: "steal-an-egg-live",
-    storageBucket: "steal-an-egg-live.firebasestorage.app",
-    messagingSenderId: "25001830877",
-    appId: "1:25001830877:web:1d7a489dd55fc51ef36e34",
-    measurementId: "G-17B4EPFWHR"
-  };
+  // 2. FAST REST SYNC WITH FIREBASE (UPDATES EVERY 3 SECONDS + LIVE VIEWERS)
+  async function syncFirebase() {
+    try {
+      // Heartbeat for this visitor
+      await fetch(`${DB_URL}/viewers/${MY_ID}.json`, {
+        method: "PUT",
+        body: JSON.stringify(Date.now())
+      });
 
-  const app = initializeApp(firebaseConfig);
-  const db = getDatabase(app);
+      // Fetch all data in one fast call
+      const res = await fetch(`${DB_URL}/.json`);
+      if (!res.ok) throw new Error("DB error");
+      const data = await res.json() || {};
 
-  // LIVE VIEWER COUNTER
-  const viewersRef = ref(db, "live_viewers");
-  onValue(ref(db, ".info/connected"), (snap) => {
-    if (snap.val() === true) {
       document.getElementById("statusBadge").textContent = "● LIVE";
       document.getElementById("statusBadge").classList.remove("offline");
-      const mySession = push(viewersRef);
-      onDisconnect(mySession).remove();
+
+      // Count active viewers (pinged in last 15 seconds)
+      const now = Date.now();
+      const viewers = data.viewers || {};
+      const activeCount = Object.values(viewers).filter(t => now - t < 15000).length || 1;
+      document.getElementById("viewerCount").textContent = `👁️ ${activeCount} Online`;
+
+      eggsData = data.eggs || {};
+      eventsData = data.events || {};
+
