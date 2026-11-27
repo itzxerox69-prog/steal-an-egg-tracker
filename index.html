@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Steal an Egg - Live Map Tracker</title>
+<title>Steal an Egg - Community Live Radar</title>
 <style>
 *{box-sizing:border-box;font-family:sans-serif}
 body{margin:0;background:#0d1117;color:#f0f6fc}
@@ -15,10 +15,10 @@ header h1{margin:0;font-size:1.3rem;color:#fbbf24}
 .banner{background:linear-gradient(135deg,#1e1b4b,#312e81);border:2px solid #6366f1;border-radius:12px;padding:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px}
 .timerbig{font-size:2.6rem;font-weight:800;color:#fde047;font-variant-numeric:tabular-nums}
 .card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:16px}
-.card h2{margin:0 0 12px;font-size:1.1rem;border-bottom:1px solid #30363d;padding-bottom:8px;display:flex;justify-content:space-between}
+.card h2{margin:0 0 12px;font-size:1.1rem;border-bottom:1px solid #30363d;padding-bottom:8px;display:flex;justify-content:space-between;align-items:center}
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
 .item{background:#21262d;border:1px solid #30363d;border-radius:10px;padding:12px;display:flex;flex-direction:column}
-.art{width:100%;height:95px;border-radius:8px;margin-bottom:8px;background:#0d1117;display:flex;align-items:center;justify-content:center;font-size:2.6rem;overflow:hidden}
+.art{width:100%;height:90px;border-radius:8px;margin-bottom:8px;background:#0d1117;display:flex;align-items:center;justify-content:center;font-size:2.5rem;overflow:hidden}
 .art img{width:100%;height:100%;object-fit:cover}
 .r-Secret{border-left:5px solid #e879f9}
 .r-Eternal{border-left:5px solid #f43f5e}
@@ -29,17 +29,18 @@ header h1{margin:0;font-size:1.3rem;color:#fbbf24}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
 button{background:#238636;color:#fff;border:none;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:600}
 button.sec{background:#30363d;font-size:.85rem}
-button.del{background:#da3633;padding:4px 8px;font-size:.75rem;margin-top:8px;width:fit-content}
+button.vote{background:#2563eb;padding:5px 10px;font-size:.8rem;margin-top:8px}
+button.del{background:#da3633;padding:4px 8px;font-size:.75rem;margin-top:8px;margin-left:6px}
 input,select{width:100%;padding:8px;margin:5px 0 10px;background:#0d1117;border:1px solid #30363d;color:#fff;border-radius:6px}
 #loginBox,#adminBox{display:none;border:2px solid #fbbf24}
 </style>
 </head>
 <body>
 <header>
-  <h1>Steal an Egg - Live Map Tracker</h1>
+  <h1>Steal an Egg - Live Map Radar</h1>
   <div class="row">
     <span class="vbadge" id="vCount">1 Online</span>
-    <span class="badge">LIVE (-20s SYNC)</span>
+    <span class="badge">COMMUNITY LIVE</span>
     <button class="sec" onclick="openLogin()">Admin</button>
   </div>
 </header>
@@ -49,7 +50,7 @@ input,select{width:100%;padding:8px;margin:5px 0 10px;background:#0d1117;border:
     <div style="display:flex;align-items:center;gap:14px">
       <div id="mapIcon" style="font-size:3rem">&#129412;</div>
       <div>
-        <div style="font-size:.8rem;color:#a5b4fc;font-weight:bold">CURRENTLY SPAWNED ON MAP</div>
+        <div style="font-size:.8rem;color:#a5b4fc;font-weight:bold" id="mapStatus">CURRENTLY SPAWNED ON MAP</div>
         <div style="font-size:1.45rem;font-weight:800;color:#fff;margin:3px 0" id="mapAnimal">Eternal Pegasus Egg</div>
         <div style="font-size:.85rem;color:#c7d2fe" id="mapInfo">Rarity: Eternal | Live on Map</div>
       </div>
@@ -57,6 +58,27 @@ input,select{width:100%;padding:8px;margin:5px 0 10px;background:#0d1117;border:
     <div style="text-align:right">
       <div style="font-size:.8rem;color:#a5b4fc">NEXT WAVE IN (-20s)</div>
       <div class="timerbig" id="wCount">04:40</div>
+    </div>
+  </div>
+
+  <!-- PUBLIC COMMUNITY REPORT BOX -->
+  <div class="card" style="border-color:#38bdf8">
+    <h2>Report Current Map Spawn <span style="font-size:.8rem;color:#38bdf8;font-weight:normal">Anyone playing can report!</span></h2>
+    <div class="row">
+      <button class="sec" onclick="qRep('Eternal Pegasus Egg','Eternal')">Pegasus</button>
+      <button class="sec" onclick="qRep('Divine Celestial Sunlion','Divine')">Sunlion</button>
+      <button class="sec" onclick="qRep('Eternal Dragon','Eternal')">Dragon</button>
+      <button class="sec" onclick="qRep('Secret Kitsune','Secret')">Kitsune</button>
+      <button class="sec" onclick="qRep('Secret Pure Jellyfish','Secret')">Jellyfish</button>
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 1fr auto;gap:8px;align-items:center">
+      <input id="repName" placeholder="What just spawned on map? (e.g. Eternal Pegasus)" style="margin:0">
+      <select id="repRar" style="margin:0">
+        <option value="Eternal">Eternal</option>
+        <option value="Secret">Secret</option>
+        <option value="Divine">Divine</option>
+      </select>
+      <button onclick="sendReport()">Report Spawn</button>
     </div>
   </div>
 
@@ -70,9 +92,9 @@ input,select{width:100%;padding:8px;margin:5px 0 10px;background:#0d1117;border:
   </div>
 
   <div class="card" id="adminBox">
-    <h2>Admin Panel <button class="sec" onclick="doLock()">Lock</button></h2>
+    <h2>Admin Override Panel <button class="sec" onclick="doLock()">Lock</button></h2>
     <div style="background:#0d1117;padding:10px;border-radius:8px;margin-bottom:14px">
-      <b>Clock Sync (Default -20s behind):</b>
+      <b>Clock Sync (Default -20s):</b>
       <div class="row" style="margin-top:8px">
         <button onclick="syncFive()">Sync 05:00 Now</button>
         <button class="sec" onclick="adjOff(-1000)">-1s</button>
@@ -83,42 +105,32 @@ input,select{width:100%;padding:8px;margin:5px 0 10px;background:#0d1117;border:
     </div>
     <div class="grid">
       <div>
-        <h3>Update Map Spawn (Last Spawned)</h3>
-        <div class="row">
-          <button class="sec" onclick="preEgg('Eternal Pegasus Egg','Eternal','Heaven / Sky')">Pegasus</button>
-          <button class="sec" onclick="preEgg('Divine Celestial Sunlion','Divine','Stormlands')">Sunlion</button>
-          <button class="sec" onclick="preEgg('Secret Kitsune','Secret','Forest')">Kitsune</button>
-        </div>
-        <input id="eName" placeholder="Spawned Animal / Egg Name">
+        <h3>Post Admin Verified Spawn</h3>
+        <input id="eName" placeholder="Animal Name">
         <select id="eRar"><option value="Eternal">Eternal</option><option value="Secret">Secret</option><option value="Divine">Divine</option></select>
         <input id="eImg" placeholder="Photo URL (Optional)">
-        <input id="eNote" placeholder="Biome / Mutation">
-        <input id="eDur" type="number" value="5">
-        <button onclick="addSpawn('eggs')">+ Set Live Map Spawn</button>
+        <input id="eNote" placeholder="Biome / Info">
+        <button onclick="addAdminSpawn('eggs')">+ Set Verified Spawn</button>
       </div>
       <div>
         <h3>Post Live Event</h3>
-        <div class="row">
-          <button class="sec" onclick="preEv('2x Luck Event','All Servers')">2x Luck</button>
-          <button class="sec" onclick="preEv('30x Growth','Fast Hatch')">30x Growth</button>
-        </div>
-        <input id="evName" placeholder="Event Name">
+        <input id="evName" placeholder="Event Name (e.g. 2x Luck)">
         <input id="evImg" placeholder="Banner URL (Optional)">
         <input id="evNote" placeholder="Details">
         <input id="evDur" type="number" value="30">
-        <button onclick="addSpawn('events')">+ Post Event</button>
+        <button onclick="addAdminSpawn('events')">+ Post Event</button>
       </div>
     </div>
   </div>
 
+  <div class="card"><h2>Live Community &amp; Verified Map Spawns</h2><div class="grid" id="egList"></div></div>
   <div class="card"><h2>Active Live Events</h2><div class="grid" id="evList"></div></div>
-  <div class="card"><h2>Last Spawned Animals History</h2><div class="grid" id="egList"></div></div>
 </div>
 <script>
 var DB="https://firebaseio.com";
 var SID="u_"+Date.now()+"_"+Math.floor(Math.random()*99999);
 var WMS=300000,drift=0,off=-20000,adm=false;
-var mEggs={},mEvs={};
+var mEggs={},mEvs={},voted={};
 
 function openLogin(){document.getElementById("loginBox").style.display="block";}
 function doUnlock(){
@@ -128,8 +140,7 @@ function doUnlock(){
   }else{document.getElementById("pinErr").style.display="block";}
 }
 function doLock(){adm=false;document.getElementById("adminBox").style.display="none";draw();}
-function preEgg(n,r,b){document.getElementById("eName").value=n;document.getElementById("eRar").value=r;document.getElementById("eNote").value=b;}
-function preEv(n,b){document.getElementById("evName").value=n;document.getElementById("evNote").value=b;}
+function qRep(n,r){document.getElementById("repName").value=n;document.getElementById("repRar").value=r;}
 function nowS(){return Date.now()+drift+off;}
 function setOff(v){
   off=v;document.getElementById("offLbl").textContent="Offset: "+(off/1000)+"s";
@@ -143,15 +154,56 @@ function fmt(ms){
   var s=Math.floor(ms/1000),m=Math.floor(s/60),r=s%60;
   return(m<10?"0":"")+m+":"+(r<10?"0":"")+r;
 }
+
+function sendReport(){
+  var n=document.getElementById("repName").value.trim();
+  if(!n)return alert("Type or click an animal name first!");
+  var r=document.getElementById("repRar").value;
+  var now=Date.now();
+  var matchKey=null;
+  Object.keys(mEggs).forEach(function(k){
+    if(mEggs[k].exp>now && mEggs[k].n.toLowerCase()===n.toLowerCase()) matchKey=k;
+  });
+  if(matchKey){
+    voteSpawn(matchKey);
+  }else{
+    fetch(DB+"/eggs.json",{
+      method:"POST",
+      body:JSON.stringify({n:n,r:r,no:"Community Report",votes:1,exp:now+WMS})
+    }).then(function(){
+      document.getElementById("repName").value="";
+      sync();
+    });
+  }
+}
+
+function voteSpawn(k){
+  if(voted[k])return alert("You already confirmed this spawn!");
+  voted[k]=true;
+  var curVotes=(mEggs[k]&&mEggs[k].votes)?mEggs[k].votes+1:2;
+  fetch(DB+"/eggs/"+k+"/votes.json",{
+    method:"PUT",
+    body:JSON.stringify(curVotes)
+  }).then(sync);
+}
+
 function draw(){
   var now=nowS(),real=Date.now(),wi=Math.floor(now/WMS),rem=((wi+1)*WMS)-now;
   document.getElementById("wCount").textContent=fmt(rem);
 
-  var keys=Object.keys(mEggs).reverse();
-  var latest=keys.length?mEggs[keys[0]]:{n:"Eternal Pegasus Egg",r:"Eternal",no:"Heaven / Live on Map",img:""};
-  document.getElementById("mapAnimal").textContent=latest.n;
-  document.getElementById("mapInfo").textContent="Rarity: "+latest.r+(latest.no?" | "+latest.no:"");
-  document.getElementById("mapIcon").innerHTML=latest.img?'<img src="'+latest.img+'" style="width:64px;height:64px;border-radius:10px;object-fit:cover">':'&#129412;';
+  var activeKeys=Object.keys(mEggs).filter(function(k){return mEggs[k].exp>real;});
+  activeKeys.sort(function(a,b){
+    var va=(mEggs[a].verified?100:0)+(mEggs[a].votes||1);
+    var vb=(mEggs[b].verified?100:0)+(mEggs[b].votes||1);
+    return vb-va;
+  });
+
+  var top=activeKeys.length?mEggs[activeKeys]:{n:"Eternal Pegasus Egg",r:"Eternal",no:"Live on Map",votes:1};
+  var isVer=top.verified||(top.votes&&top.votes>=2);
+  document.getElementById("mapStatus").textContent=isVer?"VERIFIED ON MAP ("+(top.votes||1)+" REPORTS)":"LATEST REPORTED ON MAP";
+  document.getElementById("mapAnimal").textContent=top.n;
+  document.getElementById("mapInfo").textContent="Rarity: "+top.r+(top.no?" | "+top.no:"");
+  document.getElementById("mapIcon").innerHTML=top.img?'<img src="'+top.img+'" style="width:64px;height:64px;border-radius:10px;object-fit:cover">':'&#129412;';
 
   var eh='<div class="item r-Event"><div class="art">&#9889;</div><span class="tag">SERVER CLOCK</span><b>5-Min Spawn Wave</b><div style="color:#8b949e">Synced (-20s Offset)</div><div class="tleft">Next wave in '+fmt(rem)+'</div></div>';
   Object.keys(mEvs).forEach(function(k){
@@ -164,23 +216,25 @@ function draw(){
   document.getElementById("evList").innerHTML=eh;
 
   var gh='';
-  if(keys.length){
-    gh=keys.map(function(k,idx){
+  if(activeKeys.length){
+    gh=activeKeys.map(function(k){
       var e=mEggs[k],a=e.img?'<img src="'+e.img+'">':'&#129412;';
-      var st=idx===0?'ACTIVE ON MAP':'SPAWNED RECENTLY';
-      return'<div class="item r-'+e.r+'"><div class="art">'+a+'</div><span class="tag">'+e.r.toUpperCase()+' - '+st+'</span><b>'+e.n+'</b><div style="color:#8b949e">'+(e.no||'')+'</div><div class="tleft">'+(e.exp>real?fmt(e.exp-real)+' left':'Last Spawned')+'</div>'+(adm?'<button class="del" onclick="delI(\'eggs/'+k+'\')">Del</button>':'')+'</div>';
+      var v=e.votes||1;
+      var st=(e.verified||v>=2)?'VERIFIED ('+v+' VOTES)':'REPORTED ('+v+' VOTE)';
+      return'<div class="item r-'+e.r+'"><div class="art">'+a+'</div><span class="tag">'+e.r.toUpperCase()+' - '+st+'</span><b>'+e.n+'</b><div style="color:#8b949e">'+(e.no||'')+'</div><div class="tleft">'+fmt(e.exp-real)+' left</div><div><button class="vote" onclick="voteSpawn(\''+k+'\')">Confirm (+1)</button>'+(adm?'<button class="del" onclick="delI(\'eggs/'+k+'\')">Del</button>':'')+'</div></div>';
     }).join("");
   }else{
-    gh='<div class="item r-Eternal"><div class="art">&#129412;</div><span class="tag">ETERNAL - LAST SPAWNED</span><b>Eternal Pegasus Egg</b><div style="color:#8b949e">Live on Map</div><div class="tleft">Wave ends in '+fmt(rem)+'</div></div>';
+    gh='<p style="color:#8b949e">No new reports in this wave yet. Report what spawned on your map above!</p>';
   }
   document.getElementById("egList").innerHTML=gh;
 }
-function addSpawn(t){
+
+function addAdminSpawn(t){
   var ie=t==="eggs",n=document.getElementById(ie?"eName":"evName").value.trim();
   if(!n)return alert("Enter name");
   var r=ie?document.getElementById("eRar").value:"Event",im=document.getElementById(ie?"eImg":"evImg").value.trim();
-  var no=document.getElementById(ie?"eNote":"evNote").value.trim(),m=parseInt(document.getElementById(ie?"eDur":"evDur").value,10)||5;
-  fetch(DB+"/"+t+".json",{method:"POST",body:JSON.stringify({n:n,r:r,img:im,no:no,exp:Date.now()+m*60000})}).then(function(){
+  var no=document.getElementById(ie?"eNote":"evNote").value.trim(),m=ie?5:(parseInt(document.getElementById("evDur").value,10)||30);
+  fetch(DB+"/"+t+".json",{method:"POST",body:JSON.stringify({n:n,r:r,img:im,no:no,verified:true,votes:5,exp:Date.now()+m*60000})}).then(function(){
     document.getElementById(ie?"eName":"evName").value="";sync();
   });
 }
