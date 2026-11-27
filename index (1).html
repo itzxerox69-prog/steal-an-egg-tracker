@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Steal an Egg - Live Tracker</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { margin: 0; background: #0d1117; color: #f0f6fc; }
+    header { background: linear-gradient(90deg, #161b22, #1f2937); padding: 18px 24px; border-bottom: 2px solid #30363d; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    header h1 { margin: 0; font-size: 1.4rem; color: #fbbf24; }
+    .badge { background: #10b981; color: #052e16; font-weight: bold; padding: 6px 14px; border-radius: 999px; font-size: 0.85rem; }
+    .badge.offline { background: #da3633; color: #ffffff; }
+    .viewer-badge { background: #1e293b; color: #38bdf8; border: 1px solid #38bdf8; font-weight: bold; padding: 6px 14px; border-radius: 999px; font-size: 0.85rem; }
+    .container { max-width: 1000px; margin: 24px auto; padding: 0 16px; display: grid; gap: 24px; }
+    .card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 20px; }
+    .card h2 { margin-top: 0; font-size: 1.2rem; border-bottom: 1px solid #30363d; padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .item { background: #21262d; border: 1px solid #30363d; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; }
+    .art-box { width: 100%; height: 140px; border-radius: 8px; margin-bottom: 10px; background: radial-gradient(circle, #1f2937 0%, #0d1117 100%); border: 1px solid #30363d; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .art-box img { width: 100%; height: 100%; object-fit: cover; }
+    .rarity-Celestial { border-left: 5px solid #38bdf8; }
+    .rarity-Eternal { border-left: 5px solid #f43f5e; }
+    .rarity-Divine { border-left: 5px solid #fde047; }
+    .rarity-Secret { border-left: 5px solid #e879f9; }
+    .rarity-Mythic { border-left: 5px solid #a855f7; }
+    .rarity-Legendary { border-left: 5px solid #fbbf24; }
+    .rarity-Event { border-left: 5px solid #10b981; }
+    .tag { display: inline-block; width: fit-content; font-size: 0.75rem; font-weight: bold; padding: 2px 8px; border-radius: 6px; background: #30363d; margin-bottom: 6px; }
+    .timer { font-weight: bold; color: #34d399; font-size: 0.95rem; margin-top: auto; padding-top: 8px; }
+    .controls, .presets { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+    button { background: #238636; color: #ffffff; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    button:hover { background: #2ea043; }
+    button.secondary { background: #30363d; font-size: 0.85rem; padding: 7px 12px; }
+    button.danger { background: #da3633; padding: 4px 8px; font-size: 0.75rem; margin-top: 8px; width: fit-content; }
+    input, select { width: 100%; padding: 9px; margin: 6px 0 12px; background: #0d1117; border: 1px solid #30363d; color: #ffffff; border-radius: 6px; }
+    #loginBox, #adminPanel { display: none; border: 2px solid #fbbf24; }
+    footer { text-align: center; padding: 24px; color: #8b949e; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Steal an Egg - Live Tracker</h1>
+  </div>
+  <div class="controls">
+    <span class="viewer-badge" id="viewerCount">1 Online</span>
+    <span class="badge" id="statusBadge">SYNCING...</span>
+    <button type="button" class="secondary" id="soundBtn" onclick="window.toggleSound()">Sound Off</button>
+    <button type="button" class="secondary" onclick="document.getElementById('loginBox').style.display='block'; document.getElementById('pinInput').focus();">Admin Login</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="card" id="loginBox">
+    <h2>Admin Login (PIN: 1234)</h2>
+    <div style="display:flex; gap:10px; max-width:360px;">
+      <input id="pinInput" type="password" placeholder="Type 1234" style="margin:0;" onkeydown="if(event.key==='Enter'){window.checkPin();}" />
+      <button type="button" onclick="window.checkPin()">Unlock</button>
+    </div>
+    <p id="pinError" style="color:#f85149; margin:8px 0 0; display:none;">Wrong PIN! Type 1234.</p>
+  </div>
+
+  <div class="card" id="adminPanel">
+    <h2>Admin Control Panel <button type="button" class="secondary" onclick="window.lockAdmin()">Lock Panel</button></h2>
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+      <div>
+        <h3>Post New Egg Spawn</h3>
+        <div class="presets">
+          <button type="button" class="secondary" onclick="window.fillEgg('Celestial Sunlion Egg','Celestial','Heaven / Stormlands')">Sunlion</button>
+          <button type="button" class="secondary" onclick="window.fillEgg('Eternal Dragon Egg','Eternal','High-tier spawn')">Eternal</button>
+          <button type="button" class="secondary" onclick="window.fillEgg('Divine Archangel Egg','Divine','Ultra rare spawn')">Divine</button>
+        </div>
+        <input id="eggName" placeholder="Egg Name (e.g. Celestial Sunlion Egg)" />
+        <select id="eggRarity">
+          <option value="Celestial">Celestial</option>
+          <option value="Eternal">Eternal</option>
+          <option value="Divine">Divine</option>
+          <option value="Secret">Secret</option>
+          <option value="Mythic">Mythic</option>
+          <option value="Legendary">Legendary</option>
+        </select>
+        <input id="eggImage" placeholder="Custom Photo URL (Optional)" />
+        <input id="eggNotes" placeholder="Mutation / Info (e.g. Stormlands, 1.7M/s)" />
+        <input id="eggDuration" type="number" value="15" placeholder="Despawn time (minutes)" />
+        <button type="button" onclick="window.postEgg()">+ Post Egg Spawn</button>
+      </div>
+
+      <div>
+        <h3>Post Live Event</h3>
+        <div class="presets">
+          <button type="button" class="secondary" onclick="window.fillEvent('2x Luck Event','Increased rare egg spawns!')">2x Luck</button>
+          <button type="button" class="secondary" onclick="window.fillEvent('30x Growth Boost','Eggs grow 30x faster!')">30x Growth</button>
+          <button type="button" class="secondary" onclick="window.fillEvent('Cosmic Eclipse','Special biome spawns active!')">Eclipse</button>
+        </div>
+        <input id="eventName" placeholder="Event Name (e.g. 2x Luck / Meteor Shower)" />
+        <input id="eventImage" placeholder="Custom Event Banner URL (Optional)" />
+        <input id="eventNotes" placeholder="Details (e.g. All servers active)" />
+        <input id="eventDuration" type="number" value="30" placeholder="Event duration (minutes)" />
+        <button type="button" onclick="window.postEvent()">+ Start Live Event</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Active Live Events</h2>
+    <div class="grid" id="eventsList"><p style="color:#8b949e;">No active events right now.</p></div>
+  </div>
+
+  <div class="card">
+    <h2>Live Egg Spawns</h2>
+    <div class="grid" id="eggsList"><p style="color:#8b949e;">Waiting for live egg spawns...</p></div>
+  </div>
+</div>
+
+<footer>
+  Real-Time Steal an Egg Community Tracker
+</footer>
+
+<script>
+  window.DB_URL = "https://steal-an-egg-live-default-rtdb.firebaseio.com";
+  window.ADMIN_PIN = "1234";
+  window.SESSION_ID = "v_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+
+  window.isAdmin = false;
+  window.soundEnabled = false;
+  window.lastEggCount = -1;
+  window.eggsData = {};
+  window.eventsData = {};
+
+  window.checkPin = function() {
+    var input = document.getElementById("pinInput");
+    var val = input ? input.value.trim() : "";
+    if (val === window.ADMIN_PIN) {
+      window.isAdmin = true;
+      document.getElementById("loginBox").style.display = "none";
+      document.getElementById("pinError").style.display = "none";
+      document.getElementById("adminPanel").style.display = "block";
+      window.renderAll();
+    } else {
+      document.getElementById("pinError").style.display = "block";
+    }
+  };
+
+  window.lockAdmin = function() {
+    window.isAdmin = false;
+    document.getElementById("adminPanel").style.display = "none";
+    window.renderAll();
+  };
+
+  window.toggleSound = function() {
+    window.soundEnabled = !window.soundEnabled;
+    document.getElementById("soundBtn").textContent = window.soundEnabled ? "Sound On" : "Sound Off";
+  };
+
+  window.fillEgg = function(name, rarity, notes) {
+    document.getElementById("eggName").value = name;
+    document.getElementById("eggRarity").value = rarity;
+    document.getElementById("eggNotes").value = notes;
+  };
+
+  window.fillEvent = function(name, notes) {
+    document.getElementById("eventName").value = name;
+    document.getElementById("eventNotes").value = notes;
+  };
+
+  window.syncAll = function() {
+    var now = Date.now();
+    fetch(window.DB_URL + "/online_users/" + window.SESSION_ID + ".json", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(now)
+    }).catch(function() {});
+
+    fetch(window.DB_URL + "/.json?t=" + now, { cache: "no-store" })
+      .then(function(res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function(data) {
+        data = data || {};
+        var users = data.online_users || {};
+        var onlineCount = 0;
+        var keys = Object.keys(users);
+        for (var i = 0; i < keys.length; i++) {
+          var id = keys[i];
+          if (now - users[id] < 12000) {
+            onlineCount++;
+          } else {
+            fetch(window.DB_URL + "/online_users/" + id + ".json", { method: "DELETE" }).catch(function() {});
+          }
+        }
+        if (onlineCount < 1) onlineCount = 1;
+
+        document.getElementById("viewerCount").textContent = onlineCount + " Online";
+        var badge = document.getElementById("statusBadge");
+        badge.textContent = "LIVE";
+        badge.classList.remove("offline");
+
+        window.eggsData = data.eggs || {};
+        window.eventsData = data.events || {};
+
+        var currentEggCount = Object.keys(window.eggsData).length;
+        if (window.lastEggCount !== -1 && currentEggCount > window.lastEggCount) window.playBeep();
+        window.lastEggCount = currentEggCount;
+
+        window.renderAll();
+      })
+      .catch(function(err) {
+        var badge = document.getElementById("statusBadge");
+        badge.textContent = "OFFLINE (" + err.message + ")";
+        badge.classList.add("offline");
+      });
+  };
+
+  window.addEventListener("beforeunload", function() {
+    fetch(window.DB_URL + "/online_users/" + window.SESSION_ID + ".json", { method: "DELETE", keepalive: true }).catch(function() {});
+  });
+
+  window.postEgg = function() {
+    var name = document.getElementById("eggName").value.trim();
+    var rarity = document.getElementById("eggRarity").value;
+    var image = document.getElementById("eggImage").value.trim();
+    var notes = document.getElementById("eggNotes").value.trim();
+    var mins = parseInt(document.getElementById("eggDuration").value, 10) || 15;
+    if (!name) return alert("Enter an egg name!");
+
+    fetch(window.DB_URL + "/eggs.json", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: name, rarity: rarity, image: image, notes: notes, expiresAt: Date.now() + mins * 60000 })
+    }).then(function() {
+      document.getElementById("eggName").value = "";
+      document.getElementById("eggImage").value = "";
+      document.getElementById("eggNotes").value = "";
+      window.syncAll();
+    });
+  };
+
+  window.postEvent = function() {
+    var name = document.getElementById("eventName").value.trim();
+    var image = document.getElementById("eventImage").value.trim();
+    var notes = document.getElementById("eventNotes").value.trim();
+    var mins = parseInt(document.getElementById("eventDuration").value, 10) || 30;
+    if (!name) return alert("Enter an event name!");
+
+    fetch(window.DB_URL + "/events.json", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: name, image: image, notes: notes, expiresAt: Date.now() + mins * 60000 })
+    }).then(function() {
+      document.getElementById("eventName").value = "";
+      document.getElementById("eventImage").value = "";
+      document.getElementById("eventNotes").value = "";
+      window.syncAll();
+    });
+  };
+
+  window.deleteItem = function(path) {
+    fetch(window.DB_URL + "/" + path + ".json", { method: "DELETE" }).then(window.syncAll);
+  };
+
+  window.getBuiltInEggSVG = function(rarity, name) {
+    var colors = { Celestial: ["#38bdf8", "#fef08a"], Eternal: ["#f43f5e", "#fb923c"], Divine: ["#fde047", "#ffffff"], Secret: ["#e879f9", "#6366f1"], Mythic: ["#a855f7", "#ec4899"], Legendary: ["#fbbf24", "#f59e0b"] };
+    var pair = colors[rarity] || ["#38bdf8", "#818cf8"];
+    var isSunlion = name.toLowerCase().indexOf("sunlion") !== -1;
+    return '<svg width="95" height="110" viewBox="0 0 100 120"><defs><radialGradient id="g-' + rarity + '" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="' + pair[1] + '"/><stop offset="100%" stop-color="' + pair[0] + '"/></radialGradient></defs>' + (isSunlion ? '<circle cx="50" cy="62" r="44" fill="none" stroke="#fde047" stroke-width="3" stroke-dasharray="6 4"/>' : '') + '<path d="M50 12 C25 12, 14 48, 14 74 C14 96, 30 108, 50 108 C70 108, 86 96, 86 74 C86 48, 75 12, 50 12 Z" fill="url(#g-' + rarity + ')" stroke="#ffffff" stroke-width="2.5"/><path d="M26 68 L40 56 L52 68 L64 54 L76 68" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="3" stroke-linecap="round"/></svg>';
+  };
+
+  window.getBuiltInEventSVG = function() {
+    return '<svg width="90" height="90" viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="#064e3b" stroke="#10b981" stroke-width="4"/><polygon points="54,20 30,55 48,55 44,80 70,45 52,45" fill="#34d399"/></svg>';
+  };
+
+  window.playBeep = function() {
+    if (!window.soundEnabled) return;
+    var ctx = new (window.AudioContext || window.webkitAudioContext)();
+    var osc = ctx.createOscillator();
+    osc.frequency.value = 880;
+    osc.connect(ctx.destination);
+    osc.start();
+    setTimeout(function() { osc.stop(); }, 180);
+  };
+
+  window.formatTime = function(ms) {
+    if (ms <= 0) return "Expired";
+    var totalSec = Math.floor(ms / 1000);
+    var m = Math.floor(totalSec / 60);
+    var s = totalSec % 60;
+    return m + "m " + (s < 10 ? "0" : "") + s + "s left";
+  };
+
+  window.renderAll = function() {
+    var now = Date.now();
+    var eggsEl = document.getElementById("eggsList");
+    var eggKeys = Object.keys(window.eggsData).filter(function(k) { return window.eggsData[k].expiresAt > now; }).reverse();
+    if (eggKeys.length) {
+      eggsEl.innerHTML = eggKeys.map(function(k) {
+        var e = window.eggsData[k];
+        var visual = e.image ? '<img src="' + e.image + '" alt="' + e.name + '" />' : window.getBuiltInEggSVG(e.rarity, e.name);
+        return '<div class="item rarity-' + e.rarity + '"><div class="art-box">' + visual + '</div><span class="tag">' + e.rarity + '</span><div style="font-weight:bold; font-size:1.05rem;">' + e.name + '</div><div style="color:#8b949e; font-size:0.9rem; margin-top:4px;">' + (e.notes || "") + '</div><div class="timer">' + window.formatTime(e.expiresAt - now) + '</div>' + (window.isAdmin ? '<button type="button" class="danger" onclick="window.deleteItem('eggs/' + k + '')">Delete</button>' : '') + '</div>';
+      }).join("");
+    } else {
+      eggsEl.innerHTML = '<p style="color:#8b949e;">No active egg spawns right now.</p>';
+    }
+
+    var eventsEl = document.getElementById("eventsList");
+    var eventKeys = Object.keys(window.eventsData).filter(function(k) { return window.eventsData[k].expiresAt > now; }).reverse();
+    if (eventKeys.length) {
+      eventsEl.innerHTML = eventKeys.map(function(k) {
+        var ev = window.eventsData[k];
+        var visual = ev.image ? '<img src="' + ev.image + '" alt="' + ev.name + '" />' : window.getBuiltInEventSVG();
+        return '<div class="item rarity-Event"><div class="art-box">' + visual + '</div><span class="tag">LIVE EVENT</span><div style="font-weight:bold; font-size:1.05rem;">' + ev.name + '</div><div style="color:#8b949e; font-size:0.9rem; margin-top:4px;">' + (ev.notes || "") + '</div><div class="timer">' + window.formatTime(ev.expiresAt - now) + '</div>' + (window.isAdmin ? '<button type="button" class="danger" onclick="window.deleteItem('events/' + k + '')">Delete</button>' : '') + '</div>';
+      }).join("");
+    } else {
+      eventsEl.innerHTML = '<p style="color:#8b949e;">No active events right now.</p>';
+    }
+  };
+
+  window.syncAll();
+  setInterval(window.syncAll, 4000);
+  setInterval(window.renderAll, 1000);
+</script>
+</body>
+</html>
