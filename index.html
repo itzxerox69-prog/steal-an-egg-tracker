@@ -9,14 +9,14 @@
     body { margin: 0; background: #0d1117; color: #f0f6fc; }
     header { background: linear-gradient(90deg, #161b22, #1f2937); padding: 18px 24px; border-bottom: 2px solid #30363d; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
     header h1 { margin: 0; font-size: 1.5rem; color: #fbbf24; }
-    .badge { background: #10b981; color: #052e16; font-weight: bold; padding: 5px 12px; border-radius: 999px; font-size: 0.85rem; animation: pulse 2s infinite; }
+    .badge { background: #10b981; color: #052e16; font-weight: bold; padding: 5px 12px; border-radius: 999px; font-size: 0.85rem; }
+    .badge.offline { background: #da3633; color: white; }
     .viewer-badge { background: #1f2937; color: #38bdf8; border: 1px solid #38bdf8; font-weight: bold; padding: 5px 12px; border-radius: 999px; font-size: 0.85rem; }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
     .container { max-width: 1000px; margin: 24px auto; padding: 0 16px; display: grid; gap: 24px; }
     .card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 20px; }
     .card h2 { margin-top: 0; font-size: 1.2rem; border-bottom: 1px solid #30363d; padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
-    .item { background: #21262d; border: 1px solid #30363d; border-radius: 10px; padding: 14px; position: relative; display: flex; flex-direction: column; }
+    .item { background: #21262d; border: 1px solid #30363d; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; }
     .art-box { width: 100%; height: 140px; border-radius: 8px; margin-bottom: 10px; background: radial-gradient(circle, #1f2937 0%, #0d1117 100%); border: 1px solid #30363d; display: flex; align-items: center; justify-content: center; overflow: hidden; }
     .art-box img { width: 100%; height: 100%; object-fit: cover; }
     .rarity-Celestial { border-left: 5px solid #38bdf8; }
@@ -31,10 +31,10 @@
     .controls, .presets { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
     button { background: #238636; color: white; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; }
     button:hover { background: #2ea043; }
-    button.secondary { background: #30363d; font-size: 0.8rem; padding: 6px 10px; }
+    button.secondary { background: #30363d; font-size: 0.85rem; padding: 7px 12px; }
     button.danger { background: #da3633; padding: 4px 8px; font-size: 0.75rem; margin-top: 8px; width: fit-content; }
     input, select { width: 100%; padding: 9px; margin: 6px 0 12px; background: #0d1117; border: 1px solid #30363d; color: white; border-radius: 6px; }
-    #adminPanel { display: none; border: 1px solid #fbbf24; }
+    #loginBox, #adminPanel { display: none; border: 1px solid #fbbf24; }
     footer { text-align: center; padding: 24px; color: #8b949e; font-size: 0.85rem; }
   </style>
 </head>
@@ -45,9 +45,9 @@
     <h1>🥚 Steal an Egg — Live Tracker</h1>
   </div>
   <div class="controls">
-    <span class="viewer-badge" id="viewerCount">👁️ 1 Online</span>
+    <span class="viewer-badge" id="viewerCount">👁️ ... Online</span>
     <span class="badge" id="statusBadge">● CONNECTING...</span>
-    <button class="secondary" id="soundBtn" onclick="toggleSound()">🔇 Sound Off</button>
+    <button class="secondary" id="soundBtn">🔇 Sound Off</button>
   </div>
 </header>
 
@@ -62,15 +62,24 @@
     <div class="grid" id="eggsList"><p style="color:#8b949e;">Waiting for live egg spawns...</p></div>
   </div>
 
+  <div class="card" id="loginBox">
+    <h2>🔐 Enter Admin PIN</h2>
+    <div style="display:flex; gap:10px; max-width:340px;">
+      <input id="pinInput" type="password" placeholder="Enter PIN (1234)" style="margin:0;" />
+      <button id="unlockBtn">Unlock</button>
+    </div>
+    <p id="pinError" style="color:#f85149; margin:8px 0 0; display:none;">Wrong PIN! Try 1234.</p>
+  </div>
+
   <div class="card" id="adminPanel">
-    <h2>🛠️ Admin Control Panel <button class="secondary" onclick="logoutAdmin()">Lock Panel</button></h2>
+    <h2>🛠️ Admin Control Panel <button class="secondary" id="lockBtn">Lock Panel</button></h2>
     <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
       <div>
         <h3>Post New Egg Spawn</h3>
         <div class="presets">
-          <button class="secondary" onclick="fillEgg('Celestial Sunlion Egg','Celestial','Heaven / Stormlands')">☀️ Sunlion</button>
-          <button class="secondary" onclick="fillEgg('Eternal Dragon Egg','Eternal','High-tier spawn')">🔥 Eternal</button>
-          <button class="secondary" onclick="fillEgg('Divine Archangel Egg','Divine','Ultra rare spawn')">👑 Divine</button>
+          <button class="secondary" data-egg="Celestial Sunlion Egg|Celestial|Heaven / Stormlands">☀️ Sunlion</button>
+          <button class="secondary" data-egg="Eternal Dragon Egg|Eternal|High-tier spawn">🔥 Eternal</button>
+          <button class="secondary" data-egg="Divine Archangel Egg|Divine|Ultra rare spawn">👑 Divine</button>
         </div>
         <input id="eggName" placeholder="Egg Name (e.g. Celestial Sunlion Egg)" />
         <select id="eggRarity">
@@ -81,41 +90,97 @@
           <option value="Mythic">Mythic</option>
           <option value="Legendary">Legendary</option>
         </select>
-        <input id="eggImage" placeholder="Custom Photo URL (Leave blank for built-in egg art)" />
+        <input id="eggImage" placeholder="Custom Photo URL (Optional)" />
         <input id="eggNotes" placeholder="Mutation / Info (e.g. Stormlands, 1.7M/s)" />
         <input id="eggDuration" type="number" value="15" placeholder="Despawn time (minutes)" />
-        <button onclick="addEgg()">+ Post Egg Spawn</button>
+        <button id="addEggBtn">+ Post Egg Spawn</button>
       </div>
 
       <div>
         <h3>Post Live Event</h3>
         <div class="presets">
-          <button class="secondary" onclick="fillEvent('2x Luck Event','Increased rare egg spawns!')">🍀 2x Luck</button>
-          <button class="secondary" onclick="fillEvent('30x Growth Boost','Eggs grow 30x faster!')">⚡ 30x Growth</button>
-          <button class="secondary" onclick="fillEvent('Cosmic Eclipse','Special biome spawns active!')">🌑 Eclipse</button>
+          <button class="secondary" data-ev="2x Luck Event|Increased rare egg spawns!">🍀 2x Luck</button>
+          <button class="secondary" data-ev="30x Growth Boost|Eggs grow 30x faster!">⚡ 30x Growth</button>
+          <button class="secondary" data-ev="Cosmic Eclipse|Special biome spawns active!">🌑 Eclipse</button>
         </div>
         <input id="eventName" placeholder="Event Name (e.g. 2x Luck / Meteor Shower)" />
-        <input id="eventImage" placeholder="Custom Event Banner URL (Leave blank for built-in icon)" />
+        <input id="eventImage" placeholder="Custom Event Banner URL (Optional)" />
         <input id="eventNotes" placeholder="Details (e.g. All servers active)" />
         <input id="eventDuration" type="number" value="30" placeholder="Event duration (minutes)" />
-        <button onclick="addEvent()">+ Start Live Event</button>
+        <button id="addEventBtn">+ Start Live Event</button>
       </div>
     </div>
   </div>
 </div>
 
 <footer>
-  Real-Time Steal an Egg Community Tracker • <button class="secondary" onclick="openAdmin()">Admin Login</button>
+  Real-Time Steal an Egg Community Tracker • <button class="secondary" id="showLoginBtn">Admin Login</button>
 </footer>
 
 <script type="module">
   import { initializeApp } from "https://gstatic.com";
   import { getDatabase, ref, push, onValue, remove, set, onDisconnect } from "https://gstatic.com";
 
+  const ADMIN_PIN = "1234";
+  let isAdmin = false;
+  let soundEnabled = false;
+  let initialLoad = true;
+  let eggsData = {};
+  let eventsData = {};
+
+  // UI CONTROLS (WORKS EVEN BEFORE FIREBASE CONNECTS)
+  document.getElementById("showLoginBtn").onclick = () => {
+    const box = document.getElementById("loginBox");
+    box.style.display = "block";
+    box.scrollIntoView({ behavior: "smooth" });
+    document.getElementById("pinInput").focus();
+  };
+
+  document.getElementById("unlockBtn").onclick = () => {
+    if (document.getElementById("pinInput").value === ADMIN_PIN) {
+      isAdmin = true;
+      document.getElementById("loginBox").style.display = "none";
+      document.getElementById("pinError").style.display = "none";
+      document.getElementById("adminPanel").style.display = "block";
+      renderAll();
+    } else {
+      document.getElementById("pinError").style.display = "block";
+    }
+  };
+
+  document.getElementById("lockBtn").onclick = () => {
+    isAdmin = false;
+    document.getElementById("adminPanel").style.display = "none";
+    renderAll();
+  };
+
+  document.getElementById("soundBtn").onclick = () => {
+    soundEnabled = !soundEnabled;
+    document.getElementById("soundBtn").textContent = soundEnabled ? "🔊 Sound On" : "🔇 Sound Off";
+  };
+
+  document.querySelectorAll("[data-egg]").forEach(btn => {
+    btn.onclick = () => {
+      const [name, rarity, notes] = btn.dataset.egg.split("|");
+      document.getElementById("eggName").value = name;
+      document.getElementById("eggRarity").value = rarity;
+      document.getElementById("eggNotes").value = notes;
+    };
+  });
+
+  document.querySelectorAll("[data-ev]").forEach(btn => {
+    btn.onclick = () => {
+      const [name, notes] = btn.dataset.ev.split("|");
+      document.getElementById("eventName").value = name;
+      document.getElementById("eventNotes").value = notes;
+    };
+  });
+
+  // FIREBASE CONNECTION
   const firebaseConfig = {
     apiKey: "AIzaSyDUp-6VMVGnaNYLLrqfJuzSbjne2xss7yA",
     authDomain: "://firebaseapp.com",
-    databaseURL: "https://steal-an-egg-live-default-rtdb.firebaseio.com",
+    databaseURL: "https://firebaseio.com",
     projectId: "steal-an-egg-live",
     storageBucket: "steal-an-egg-live.firebasestorage.app",
     messagingSenderId: "25001830877",
@@ -125,64 +190,12 @@
 
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
-  const ADMIN_PIN = "1234";
-  let isAdmin = false;
-  let soundEnabled = false;
-  let initialLoad = true;
 
-  const connectedRef = ref(db, ".info/connected");
+  // LIVE VIEWER COUNTER
   const viewersRef = ref(db, "live_viewers");
-  onValue(connectedRef, (snap) => {
+  onValue(ref(db, ".info/connected"), (snap) => {
     if (snap.val() === true) {
+      document.getElementById("statusBadge").textContent = "● LIVE";
+      document.getElementById("statusBadge").classList.remove("offline");
       const mySession = push(viewersRef);
       onDisconnect(mySession).remove();
-      set(mySession, true);
-    }
-  });
-  onValue(viewersRef, (snap) => {
-    const count = snap.exists() ? Object.keys(snap.val()).length : 1;
-    document.getElementById("viewerCount").textContent = `👁️ ${count} Online`;
-  });
-
-  function getBuiltInEggSVG(rarity, name) {
-    const colors = {
-      Celestial: ["#38bdf8", "#fef08a"],
-      Eternal: ["#f43f5e", "#fb923c"],
-      Divine: ["#fde047", "#ffffff"],
-      Secret: ["#e879f9", "#6366f1"],
-      Mythic: ["#a855f7", "#ec4899"],
-      Legendary: ["#fbbf24", "#f59e0b"]
-    };
-    const [c1, c2] = colors[rarity] || ["#38bdf8", "#818cf8"];
-    const isSunlion = name.toLowerCase().includes("sunlion");
-    return `<svg width="95" height="110" viewBox="0 0 100 120">
-      <defs>
-        <radialGradient id="g-${rarity}" cx="35%" cy="30%" r="70%">
-          <stop offset="0%" stop-color="${c2}"/>
-          <stop offset="100%" stop-color="${c1}"/>
-        </radialGradient>
-      </defs>
-      ${isSunlion ? `<circle cx="50" cy="62" r="44" fill="none" stroke="#fde047" stroke-width="3" stroke-dasharray="6 4"/>` : ""}
-      <path d="M50 12 C25 12, 14 48, 14 74 C14 96, 30 108, 50 108 C70 108, 86 96, 86 74 C86 48, 75 12, 50 12 Z" fill="url(#g-${rarity})" stroke="#ffffff" stroke-width="2.5"/>
-      <path d="M26 68 L40 56 L52 68 L64 54 L76 68" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="3" stroke-linecap="round"/>
-    </svg>`;
-  }
-
-  function getBuiltInEventSVG() {
-    return `<svg width="90" height="90" viewBox="0 0 100 100">
-      <circle cx="50" cy="50" r="38" fill="#064e3b" stroke="#10b981" stroke-width="4"/>
-      <polygon points="54,20 30,55 48,55 44,80 70,45 52,45" fill="#34d399"/>
-    </svg>`;
-  }
-
-  window.fillEgg = (name, rarity, notes) => {
-    document.getElementById("eggName").value = name;
-    document.getElementById("eggRarity").value = rarity;
-    document.getElementById("eggNotes").value = notes;
-  };
-
-  window.fillEvent = (name, notes) => {
-    document.getElementById("eventName").value = name;
-    document.getElementById("eventNotes").value = notes;
-  };
-
