@@ -9,7 +9,8 @@
     body { margin: 0; background: #0d1117; color: #f0f6fc; }
     header { background: linear-gradient(90deg, #161b22, #1f2937); padding: 18px 24px; border-bottom: 2px solid #30363d; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
     header h1 { margin: 0; font-size: 1.5rem; color: #fbbf24; }
-    .badge { background: #10b981; color: #052e16; font-weight: bold; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; animation: pulse 2s infinite; }
+    .badge { background: #10b981; color: #052e16; font-weight: bold; padding: 5px 12px; border-radius: 999px; font-size: 0.85rem; animation: pulse 2s infinite; }
+    .viewer-badge { background: #1f2937; color: #38bdf8; border: 1px solid #38bdf8; font-weight: bold; padding: 5px 12px; border-radius: 999px; font-size: 0.85rem; }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
     .container { max-width: 1000px; margin: 24px auto; padding: 0 16px; display: grid; gap: 24px; }
     .card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 20px; }
@@ -44,6 +45,7 @@
     <h1>🥚 Steal an Egg — Live Tracker</h1>
   </div>
   <div class="controls">
+    <span class="viewer-badge" id="viewerCount">👁️ 1 Online</span>
     <span class="badge" id="statusBadge">● CONNECTING...</span>
     <button class="secondary" id="soundBtn" onclick="toggleSound()">🔇 Sound Off</button>
   </div>
@@ -103,16 +105,16 @@
 </div>
 
 <footer>
-  Real-Time Steal an Egg Community Tracker • <a href="#" onclick="openAdmin(); return false;" style="color:#58a6ff;">Admin Login</a>
+  Real-Time Steal an Egg Community Tracker • <button class="secondary" onclick="openAdmin()">Admin Login</button>
 </footer>
 
 <script type="module">
   import { initializeApp } from "https://gstatic.com";
-  import { getDatabase, ref, push, onValue, remove } from "https://gstatic.com";
+  import { getDatabase, ref, push, onValue, remove, set, onDisconnect } from "https://gstatic.com";
 
   const firebaseConfig = {
     apiKey: "AIzaSyDUp-6VMVGnaNYLLrqfJuzSbjne2xss7yA",
-    authDomain: "steal-an-egg-live.firebaseapp.com",
+    authDomain: "://firebaseapp.com",
     databaseURL: "https://steal-an-egg-live-default-rtdb.firebaseio.com",
     projectId: "steal-an-egg-live",
     storageBucket: "steal-an-egg-live.firebasestorage.app",
@@ -127,6 +129,20 @@
   let isAdmin = false;
   let soundEnabled = false;
   let initialLoad = true;
+
+  const connectedRef = ref(db, ".info/connected");
+  const viewersRef = ref(db, "live_viewers");
+  onValue(connectedRef, (snap) => {
+    if (snap.val() === true) {
+      const mySession = push(viewersRef);
+      onDisconnect(mySession).remove();
+      set(mySession, true);
+    }
+  });
+  onValue(viewersRef, (snap) => {
+    const count = snap.exists() ? Object.keys(snap.val()).length : 1;
+    document.getElementById("viewerCount").textContent = `👁️ ${count} Online`;
+  });
 
   function getBuiltInEggSVG(rarity, name) {
     const colors = {
@@ -170,25 +186,3 @@
     document.getElementById("eventNotes").value = notes;
   };
 
-  window.toggleSound = () => {
-    soundEnabled = !soundEnabled;
-    document.getElementById("soundBtn").textContent = soundEnabled ? "🔊 Sound On" : "🔇 Sound Off";
-  };
-
-  function playBeep() {
-    if (!soundEnabled || initialLoad) return;
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const osc = ctx.createOscillator();
-    osc.frequency.value = 880;
-    osc.connect(ctx.destination);
-    osc.start();
-    setTimeout(() => osc.stop(), 180);
-  }
-
-  window.openAdmin = () => {
-    const pin = prompt("Enter Admin PIN:");
-    if (pin === ADMIN_PIN) {
-      isAdmin = true;
-      document.getElementById("adminPanel").style.display = "block";
-      renderAll();
-    } else if (pin !== null) {
