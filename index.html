@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Steal an Egg - 5m Radar</title>
+<title>Steal an Egg - Live Map Tracker</title>
 <style>
 *{box-sizing:border-box;font-family:sans-serif}
 body{margin:0;background:#0d1117;color:#f0f6fc}
@@ -12,13 +12,13 @@ header h1{margin:0;font-size:1.3rem;color:#fbbf24}
 .badge{background:#10b981;color:#052e16;font-weight:bold;padding:6px 12px;border-radius:99px;font-size:.85rem}
 .vbadge{background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;font-weight:bold;padding:6px 12px;border-radius:99px;font-size:.85rem}
 .wrap{max-width:960px;margin:20px auto;padding:0 14px;display:grid;gap:16px}
-.banner{background:linear-gradient(135deg,#1e1b4b,#312e81);border:2px solid #6366f1;border-radius:12px;padding:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
-.timerbig{font-size:2.5rem;font-weight:800;color:#fde047}
+.banner{background:linear-gradient(135deg,#1e1b4b,#312e81);border:2px solid #6366f1;border-radius:12px;padding:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px}
+.timerbig{font-size:2.6rem;font-weight:800;color:#fde047;font-variant-numeric:tabular-nums}
 .card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:16px}
 .card h2{margin:0 0 12px;font-size:1.1rem;border-bottom:1px solid #30363d;padding-bottom:8px;display:flex;justify-content:space-between}
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
 .item{background:#21262d;border:1px solid #30363d;border-radius:10px;padding:12px;display:flex;flex-direction:column}
-.art{width:100%;height:90px;border-radius:8px;margin-bottom:8px;background:#0d1117;display:flex;align-items:center;justify-content:center;font-size:2.5rem;overflow:hidden}
+.art{width:100%;height:95px;border-radius:8px;margin-bottom:8px;background:#0d1117;display:flex;align-items:center;justify-content:center;font-size:2.6rem;overflow:hidden}
 .art img{width:100%;height:100%;object-fit:cover}
 .r-Secret{border-left:5px solid #e879f9}
 .r-Eternal{border-left:5px solid #f43f5e}
@@ -36,24 +36,27 @@ input,select{width:100%;padding:8px;margin:5px 0 10px;background:#0d1117;border:
 </head>
 <body>
 <header>
-  <h1>Steal an Egg - Live 5m Radar</h1>
+  <h1>Steal an Egg - Live Map Tracker</h1>
   <div class="row">
     <span class="vbadge" id="vCount">1 Online</span>
-    <span class="badge">LIVE 5M SYNC</span>
+    <span class="badge">LIVE (-20s SYNC)</span>
     <button class="sec" onclick="openLogin()">Admin</button>
   </div>
 </header>
 
 <div class="wrap">
   <div class="banner">
-    <div>
-      <div style="font-size:.8rem;color:#a5b4fc">STEAL AN EGG GLOBAL 5-MIN SERVER CLOCK</div>
-      <div style="font-size:1.25rem;font-weight:bold" id="wTarget">Next Spawn Target</div>
-      <div style="font-size:.8rem;color:#c7d2fe" id="cInfo">Server Clock Live</div>
+    <div style="display:flex;align-items:center;gap:14px">
+      <div id="mapIcon" style="font-size:3rem">&#129412;</div>
+      <div>
+        <div style="font-size:.8rem;color:#a5b4fc;font-weight:bold">CURRENTLY SPAWNED ON MAP</div>
+        <div style="font-size:1.45rem;font-weight:800;color:#fff;margin:3px 0" id="mapAnimal">Eternal Pegasus Egg</div>
+        <div style="font-size:.85rem;color:#c7d2fe" id="mapInfo">Rarity: Eternal | Live on Map</div>
+      </div>
     </div>
     <div style="text-align:right">
-      <div style="font-size:.8rem;color:#a5b4fc">NEXT SPAWN IN</div>
-      <div class="timerbig" id="wCount">04:50</div>
+      <div style="font-size:.8rem;color:#a5b4fc">NEXT WAVE IN (-20s)</div>
+      <div class="timerbig" id="wCount">04:40</div>
     </div>
   </div>
 
@@ -69,29 +72,29 @@ input,select{width:100%;padding:8px;margin:5px 0 10px;background:#0d1117;border:
   <div class="card" id="adminBox">
     <h2>Admin Panel <button class="sec" onclick="doLock()">Lock</button></h2>
     <div style="background:#0d1117;padding:10px;border-radius:8px;margin-bottom:14px">
-      <b>Sync Timer Globally:</b>
+      <b>Clock Sync (Default -20s behind):</b>
       <div class="row" style="margin-top:8px">
         <button onclick="syncFive()">Sync 05:00 Now</button>
         <button class="sec" onclick="adjOff(-1000)">-1s</button>
         <button class="sec" onclick="adjOff(1000)">+1s</button>
-        <button class="sec" onclick="rstOff()">Reset</button>
-        <span id="offLbl" style="color:#fbbf24">Offset: -10s</span>
+        <button class="sec" onclick="rstOff()">Reset (-20s)</button>
+        <span id="offLbl" style="color:#fbbf24">Offset: -20s</span>
       </div>
     </div>
     <div class="grid">
       <div>
-        <h3>Post Verified Spawn</h3>
+        <h3>Update Map Spawn (Last Spawned)</h3>
         <div class="row">
+          <button class="sec" onclick="preEgg('Eternal Pegasus Egg','Eternal','Heaven / Sky')">Pegasus</button>
           <button class="sec" onclick="preEgg('Divine Celestial Sunlion','Divine','Stormlands')">Sunlion</button>
-          <button class="sec" onclick="preEgg('Eternal Dragon','Eternal','Volcano')">Dragon</button>
           <button class="sec" onclick="preEgg('Secret Kitsune','Secret','Forest')">Kitsune</button>
         </div>
-        <input id="eName" placeholder="Animal Name">
-        <select id="eRar"><option value="Secret">Secret</option><option value="Eternal">Eternal</option><option value="Divine">Divine</option></select>
+        <input id="eName" placeholder="Spawned Animal / Egg Name">
+        <select id="eRar"><option value="Eternal">Eternal</option><option value="Secret">Secret</option><option value="Divine">Divine</option></select>
         <input id="eImg" placeholder="Photo URL (Optional)">
         <input id="eNote" placeholder="Biome / Mutation">
         <input id="eDur" type="number" value="5">
-        <button onclick="addSpawn('eggs')">+ Post Spawn</button>
+        <button onclick="addSpawn('eggs')">+ Set Live Map Spawn</button>
       </div>
       <div>
         <h3>Post Live Event</h3>
@@ -109,20 +112,14 @@ input,select{width:100%;padding:8px;margin:5px 0 10px;background:#0d1117;border:
   </div>
 
   <div class="card"><h2>Active Live Events</h2><div class="grid" id="evList"></div></div>
-  <div class="card"><h2>Live Secret / Eternal / Divine Spawns</h2><div class="grid" id="egList"></div></div>
+  <div class="card"><h2>Last Spawned Animals History</h2><div class="grid" id="egList"></div></div>
 </div>
 <script>
 var DB="https://firebaseio.com";
 var SID="u_"+Date.now()+"_"+Math.floor(Math.random()*99999);
-var WMS=300000,drift=0,off=-10000,adm=false,mEggs={},mEvs={};
-var POOL=[
- {n:"Secret Kitsune",r:"Secret",b:"Forest",i:"&#129418;"},
- {n:"Eternal Dragon",r:"Eternal",b:"Volcano",i:"&#128009;"},
- {n:"Divine Sunlion",r:"Divine",b:"Stormlands",i:"&#129409;"},
- {n:"Secret Jellyfish",r:"Secret",b:"Angels",i:"&#129724;"},
- {n:"Eternal Kraken",r:"Eternal",b:"Lagoon",i:"&#129425;"},
- {n:"Divine Archangel",r:"Divine",b:"Heaven",i:"&#128081;"}
-];
+var WMS=300000,drift=0,off=-20000,adm=false;
+var mEggs={},mEvs={};
+
 function openLogin(){document.getElementById("loginBox").style.display="block";}
 function doUnlock(){
   if(document.getElementById("pinIn").value.trim()==="1234"){
@@ -140,21 +137,23 @@ function setOff(v){
 }
 function syncFive(){setOff(-((Date.now()+drift)%WMS));}
 function adjOff(m){setOff(off+m);}
-function rstOff(){setOff(-10000);}
+function rstOff(){setOff(-20000);}
 function fmt(ms){
   if(ms<=0)return"00:00";
   var s=Math.floor(ms/1000),m=Math.floor(s/60),r=s%60;
   return(m<10?"0":"")+m+":"+(r<10?"0":"")+r;
 }
-function pad(n){return n<10?"0"+n:""+n;}
 function draw(){
   var now=nowS(),real=Date.now(),wi=Math.floor(now/WMS),rem=((wi+1)*WMS)-now;
   document.getElementById("wCount").textContent=fmt(rem);
-  var d=new Date(now);
-  document.getElementById("cInfo").textContent="UTC "+pad(d.getUTCHours())+":"+pad(d.getUTCMinutes())+":"+pad(d.getUTCSeconds())+" | Offset "+(off/1000)+"s";
-  var cur=POOL[Math.abs(wi*7+3)%POOL.length],nxt=POOL[Math.abs((wi+1)*7+3)%POOL.length];
-  document.getElementById("wTarget").textContent="Next: "+nxt.n+" ("+nxt.r+")";
-  var eh='<div class="item r-Event"><div class="art">&#9889;</div><span class="tag">SERVER SYNC</span><b>5-Min Spawn Wave</b><div style="color:#8b949e">Synced to Steal an Egg</div><div class="tleft">Next in '+fmt(rem)+'</div></div>';
+
+  var keys=Object.keys(mEggs).reverse();
+  var latest=keys.length?mEggs[keys[0]]:{n:"Eternal Pegasus Egg",r:"Eternal",no:"Heaven / Live on Map",img:""};
+  document.getElementById("mapAnimal").textContent=latest.n;
+  document.getElementById("mapInfo").textContent="Rarity: "+latest.r+(latest.no?" | "+latest.no:"");
+  document.getElementById("mapIcon").innerHTML=latest.img?'<img src="'+latest.img+'" style="width:64px;height:64px;border-radius:10px;object-fit:cover">':'&#129412;';
+
+  var eh='<div class="item r-Event"><div class="art">&#9889;</div><span class="tag">SERVER CLOCK</span><b>5-Min Spawn Wave</b><div style="color:#8b949e">Synced (-20s Offset)</div><div class="tleft">Next wave in '+fmt(rem)+'</div></div>';
   Object.keys(mEvs).forEach(function(k){
     var e=mEvs[k];
     if(e.exp>real){
@@ -163,14 +162,17 @@ function draw(){
     }
   });
   document.getElementById("evList").innerHTML=eh;
-  var gh='<div class="item r-'+cur.r+'"><div class="art">'+cur.i+'</div><span class="tag">'+cur.r.toUpperCase()+' WAVE</span><b>'+cur.n+'</b><div style="color:#8b949e">Biome: '+cur.b+'</div><div class="tleft">Ends in '+fmt(rem)+'</div></div>';
-  Object.keys(mEggs).forEach(function(k){
-    var e=mEggs[k];
-    if(e.exp>real){
-      var a=e.img?'<img src="'+e.img+'">':'&#129370;';
-      gh+='<div class="item r-'+e.r+'"><div class="art">'+a+'</div><span class="tag">'+e.r.toUpperCase()+'</span><b>'+e.n+'</b><div style="color:#8b949e">'+(e.no||'')+'</div><div class="tleft">'+fmt(e.exp-real)+' left</div>'+(adm?'<button class="del" onclick="delI(\'eggs/'+k+'\')">Del</button>':'')+'</div>';
-    }
-  });
+
+  var gh='';
+  if(keys.length){
+    gh=keys.map(function(k,idx){
+      var e=mEggs[k],a=e.img?'<img src="'+e.img+'">':'&#129412;';
+      var st=idx===0?'ACTIVE ON MAP':'SPAWNED RECENTLY';
+      return'<div class="item r-'+e.r+'"><div class="art">'+a+'</div><span class="tag">'+e.r.toUpperCase()+' - '+st+'</span><b>'+e.n+'</b><div style="color:#8b949e">'+(e.no||'')+'</div><div class="tleft">'+(e.exp>real?fmt(e.exp-real)+' left':'Last Spawned')+'</div>'+(adm?'<button class="del" onclick="delI(\'eggs/'+k+'\')">Del</button>':'')+'</div>';
+    }).join("");
+  }else{
+    gh='<div class="item r-Eternal"><div class="art">&#129412;</div><span class="tag">ETERNAL - LAST SPAWNED</span><b>Eternal Pegasus Egg</b><div style="color:#8b949e">Live on Map</div><div class="tleft">Wave ends in '+fmt(rem)+'</div></div>';
+  }
   document.getElementById("egList").innerHTML=gh;
 }
 function addSpawn(t){
